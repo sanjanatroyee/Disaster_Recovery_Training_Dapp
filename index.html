@@ -1,0 +1,1226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Disaster Recovery Training Management</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/web3/1.10.0/web3.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 30px;
+            text-align: center;
+            margin-bottom: 30px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .header h1 {
+            color: white;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .header p {
+            color: rgba(255, 255, 255, 0.9);
+            font-size: 1.1em;
+        }
+
+        .wallet-status {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .wallet-info {
+            color: white;
+            font-weight: 500;
+        }
+
+        .btn {
+            background: linear-gradient(45deg, #ff6b6b, #feca57);
+            border: none;
+            padding: 12px 24px;
+            border-radius: 25px;
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 14px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+        }
+
+        .btn-primary {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+        }
+
+        .btn-success {
+            background: linear-gradient(45deg, #56ab2f, #a8e6cf);
+        }
+
+        .btn-danger {
+            background: linear-gradient(45deg, #ff416c, #ff4757);
+        }
+
+        .tabs {
+            display: flex;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            margin-bottom: 20px;
+            padding: 5px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .tab {
+            flex: 1;
+            padding: 15px;
+            text-align: center;
+            background: transparent;
+            border: none;
+            color: rgba(255, 255, 255, 0.7);
+            font-weight: 600;
+            cursor: pointer;
+            border-radius: 10px;
+            transition: all 0.3s ease;
+        }
+
+        .tab.active {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+        }
+
+        .content {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 30px;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #555;
+        }
+
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e1e8ed;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            background: white;
+        }
+
+        .form-group input:focus, .form-group select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .alert {
+            padding: 15px 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            font-weight: 500;
+        }
+
+        .alert-success {
+            background: linear-gradient(45deg, #d4edda, #c3e6cb);
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .alert-error {
+            background: linear-gradient(45deg, #f8d7da, #f5c6cb);
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .card {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            border: 1px solid #e1e8ed;
+        }
+
+        .card h3 {
+            color: #667eea;
+            margin-bottom: 15px;
+        }
+
+        .schedule-item {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 10px;
+            border-left: 4px solid #667eea;
+        }
+
+        .slot-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+        }
+
+        .slot-item {
+            background: white;
+            border: 2px solid #e1e8ed;
+            border-radius: 10px;
+            padding: 15px;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+        .slot-item.available {
+            border-color: #28a745;
+            background: linear-gradient(45deg, #d4edda, #c3e6cb);
+        }
+
+        .slot-item.booked {
+            border-color: #dc3545;
+            background: linear-gradient(45deg, #f8d7da, #f5c6cb);
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .search-section {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .district-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            text-align: center;
+            border: 1px solid #e1e8ed;
+        }
+
+        .stat-number {
+            font-size: 2em;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .stat-label {
+            color: #666;
+            font-weight: 500;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🆘 Disaster Recovery Training Management</h1>
+            <p>Decentralized Training Coordination System</p>
+        </div>
+
+        <div class="wallet-status">
+            <div class="wallet-info">
+                <span id="accountStatus">Connect your wallet to get started</span>
+            </div>
+            <button id="connectWallet" class="btn">Connect MetaMask</button>
+        </div>
+
+        <div id="alertContainer"></div>
+
+        <div class="tabs">
+            <button class="tab active" onclick="showTab('registration')">Registration</button>
+            <button class="tab" onclick="showTab('admin')">Admin Panel</button>
+            <button class="tab" onclick="showTab('booking')">Book Training</button>
+            <button class="tab" onclick="showTab('schedule')">View Schedule</button>
+            <button class="tab" onclick="showTab('search')">Search Participants</button>
+        </div>
+
+        <!-- Registration Tab -->
+        <div id="registration" class="content">
+            <div class="form-row">
+                <div class="card">
+                    <h3>👨‍💼 Admin Registration</h3>
+                    <form id="adminForm">
+                        <div class="form-group">
+                            <label>Name</label>
+                            <input type="text" id="adminName" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Age</label>
+                            <input type="number" id="adminAge" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Gender</label>
+                            <select id="adminGender" required>
+                                <option value="">Select Gender</option>
+                                <option value="Male">Male</option>
+                                <option value="Female">Female</option>
+                                <option value="Other">Other</option>
+                            </select>
+                        </div>
+                        <button type="submit" class="btn btn-primary">Register as Admin</button>
+                    </form>
+                </div>
+
+                <div class="card">
+                    <h3>👨‍🏫 Trainer Registration</h3>
+                    <form id="trainerForm">
+                        <div class="form-group">
+                            <label>Name</label>
+                            <input type="text" id="trainerName" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Age</label>
+                            <input type="number" id="trainerAge" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Gender</label>
+                            <select id="trainerGender" required>
+                                <option value="">Select Gender</option>
+                                <option value="Male">Male</option>
+                                <option value="Female">Female</option>
+                                <option value="Other">Other</option>
+                            </select>
+                        </div>
+                        <button type="submit" class="btn btn-success">Register as Trainer</button>
+                    </form>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3>🎓 Participant Registration</h3>
+                <form id="participantForm">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Name</label>
+                            <input type="text" id="participantName" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Age</label>
+                            <input type="number" id="participantAge" required>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Gender</label>
+                            <select id="participantGender" required>
+                                <option value="">Select Gender</option>
+                                <option value="Male">Male</option>
+                                <option value="Female">Female</option>
+                                <option value="Other">Other</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>District</label>
+                            <input type="text" id="participantDistrict" required>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Training Interest</label>
+                        <select id="participantInterest" required>
+                            <option value="">Select Training Type</option>
+                            <option value="0">First Aid</option>
+                            <option value="1">Shelter Rebuild</option>
+                            <option value="2">Food Safety</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-success">Register as Participant</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Admin Panel Tab -->
+        <div id="admin" class="content hidden">
+            <div class="form-row">
+                <div class="card">
+                    <h3>📝 Update Training Interest</h3>
+                    <form id="updateInterestForm">
+                        <div class="form-group">
+                            <label>Participant Address</label>
+                            <input type="text" id="updateParticipantAddr" required>
+                        </div>
+                        <div class="form-group">
+                            <label>New Training Interest</label>
+                            <select id="updateTrainingInterest" required>
+                                <option value="">Select Training Type</option>
+                                <option value="0">First Aid</option>
+                                <option value="1">Shelter Rebuild</option>
+                                <option value="2">Food Safety</option>
+                            </select>
+                        </div>
+                        <button type="submit" class="btn btn-primary">Update Interest</button>
+                    </form>
+                </div>
+
+                <div class="card">
+                    <h3>✅ Mark Training Completed</h3>
+                    <form id="markCompletedForm">
+                        <div class="form-group">
+                            <label>Participant Address</label>
+                            <input type="text" id="completedParticipantAddr" required>
+                        </div>
+                        <button type="submit" class="btn btn-success">Mark Completed</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Booking Tab -->
+        <div id="booking" class="content hidden">
+            <div class="card">
+                <h3>📅 Book Training Slot</h3>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Select Trainer</label>
+                        <select id="selectTrainer" required>
+                            <option value="">Select Trainer</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Booking Fee: 0.001 ETH</label>
+                        <input type="text" value="0.001" readonly>
+                    </div>
+                </div>
+                <button class="btn btn-primary" onclick="loadAvailableSlots()">Load Available Slots</button>
+            </div>
+
+            <div id="availableSlots" class="card hidden">
+                <h3>🕒 Available Time Slots</h3>
+                <div id="slotGrid" class="slot-grid"></div>
+            </div>
+        </div>
+
+        <!-- Schedule Tab -->
+        <div id="schedule" class="content hidden">
+            <div class="card">
+                <h3>📋 Training Schedule</h3>
+                <button class="btn btn-primary" onclick="loadTrainingSchedule()">Load Schedule</button>
+                <div id="scheduleContainer"></div>
+            </div>
+        </div>
+
+        <!-- Search Tab -->
+        <div id="search" class="content hidden">
+            <div class="search-section">
+                <h3>🔍 Search Participants</h3>
+                <div class="form-group">
+                    <label>Search by District</label>
+                    <input type="text" id="searchDistrict" placeholder="Enter district name">
+                </div>
+                <button class="btn btn-primary" onclick="searchParticipants()">Search</button>
+            </div>
+
+            <div id="searchResults" class="card hidden">
+                <h3>Search Results</h3>
+                <div id="districtStats" class="district-stats"></div>
+            </div>
+        </div>
+
+        <div class="loading" id="loading">
+            <div class="spinner"></div>
+            <p>Processing transaction...</p>
+        </div>
+    </div>
+
+    <script>
+        // Contract ABI and Address (You'll need to update these after deployment)
+        const CONTRACT_ABI = [
+        {
+            "anonymous": false,
+            "inputs": [
+            { "indexed": true, "internalType": "uint256", "name": "participantId", "type": "uint256" },
+            { "indexed": false, "internalType": "uint256", "name": "amount", "type": "uint256" }
+            ],
+            "name": "BookingFeePaid",
+            "type": "event",
+            "signature": "0xdfaa7e040edcb08bdfd75203fce5e4675b4e53a235a31ce3977f323c4c59af52"
+        },
+        {
+            "anonymous": false,
+            "inputs": [
+            { "indexed": true, "internalType": "uint256", "name": "id", "type": "uint256" },
+            { "indexed": false, "internalType": "enum DisasterRecoveryTraining.TrainingInterest", "name": "newInterest", "type": "uint8" }
+            ],
+            "name": "TrainingInterestUpdated",
+            "type": "event",
+            "signature": "0xc159ebfffdc854039e65c9410e7330956429a86fde60c7c6be79b82148439862"
+        },
+        {
+            "anonymous": false,
+            "inputs": [
+            { "indexed": true, "internalType": "uint256", "name": "id", "type": "uint256" }
+            ],
+            "name": "TrainingMarkedCompleted",
+            "type": "event",
+            "signature": "0x5329d45601200153ccf6deb321717687b1ab9d65219cd23d14008931f403066c"
+        },
+        {
+            "anonymous": false,
+            "inputs": [
+            { "indexed": true, "internalType": "uint256", "name": "trainerId", "type": "uint256" },
+            { "indexed": true, "internalType": "uint256", "name": "participantId", "type": "uint256" },
+            { "indexed": false, "internalType": "uint256", "name": "slotNumber", "type": "uint256" }
+            ],
+            "name": "TrainingSlotBooked",
+            "type": "event",
+            "signature": "0x45d3b97adf0ff4dafc3c2115530b00f0ba0bbc35fe42b557533c04b6091f62bf"
+        },
+        {
+            "inputs": [],
+            "name": "MAX_SLOTS_PER_DAY",
+            "outputs": [{ "internalType": "uint256", "name": "", "type": "uint256" }],
+            "stateMutability": "view",
+            "type": "function",
+            "constant": true,
+            "signature": "0x061ae1f2"
+        },
+        {
+            "inputs": [],
+            "name": "admin",
+            "outputs": [{ "internalType": "address", "name": "", "type": "address" }],
+            "stateMutability": "view",
+            "type": "function",
+            "constant": true,
+            "signature": "0xf851a440"
+        },
+        {
+            "inputs": [],
+            "name": "bookingFee",
+            "outputs": [{ "internalType": "uint256", "name": "", "type": "uint256" }],
+            "stateMutability": "view",
+            "type": "function",
+            "constant": true,
+            "signature": "0x6c788a0d"
+        },
+        {
+            "inputs": [],
+            "name": "nextParticipantId",
+            "outputs": [{ "internalType": "uint256", "name": "", "type": "uint256" }],
+            "stateMutability": "view",
+            "type": "function",
+            "constant": true,
+            "signature": "0x88ede467"
+        },
+        {
+            "inputs": [],
+            "name": "nextTrainerId",
+            "outputs": [{ "internalType": "uint256", "name": "", "type": "uint256" }],
+            "stateMutability": "view",
+            "type": "function",
+            "constant": true,
+            "signature": "0x2525ce0b"
+        },
+        {
+            "inputs": [{ "internalType": "uint256", "name": "", "type": "uint256" }],
+            "name": "participantIds",
+            "outputs": [{ "internalType": "address", "name": "", "type": "address" }],
+            "stateMutability": "view",
+            "type": "function",
+            "constant": true,
+            "signature": "0xabb64a75"
+        },
+        {
+            "inputs": [{ "internalType": "address", "name": "", "type": "address" }],
+            "name": "participants",
+            "outputs": [
+            { "internalType": "uint256", "name": "id", "type": "uint256" },
+            { "internalType": "string", "name": "name", "type": "string" },
+            { "internalType": "uint256", "name": "age", "type": "uint256" },
+            { "internalType": "string", "name": "gender", "type": "string" },
+            { "internalType": "string", "name": "district", "type": "string" },
+            { "internalType": "enum DisasterRecoveryTraining.TrainingInterest", "name": "trainingInterest", "type": "uint8" },
+            { "internalType": "bool", "name": "hasCompletedTraining", "type": "bool" },
+            { "internalType": "bool", "name": "isRegistered", "type": "bool" }
+            ],
+            "stateMutability": "view",
+            "type": "function",
+            "constant": true,
+            "signature": "0x09e69ede"
+        },
+        {
+            "inputs": [{ "internalType": "uint256", "name": "", "type": "uint256" }],
+            "name": "trainerIds",
+            "outputs": [{ "internalType": "address", "name": "", "type": "address" }],
+            "stateMutability": "view",
+            "type": "function",
+            "constant": true,
+            "signature": "0x33967e85"
+        },
+        {
+            "inputs": [{ "internalType": "address", "name": "", "type": "address" }],
+            "name": "trainers",
+            "outputs": [
+            { "internalType": "uint256", "name": "id", "type": "uint256" },
+            { "internalType": "string", "name": "name", "type": "string" },
+            { "internalType": "uint256", "name": "age", "type": "uint256" },
+            { "internalType": "string", "name": "gender", "type": "string" },
+            { "internalType": "bool", "name": "isRegistered", "type": "bool" }
+            ],
+            "stateMutability": "view",
+            "type": "function",
+            "constant": true,
+            "signature": "0x2cd92f97"
+        },
+        {
+            "inputs": [
+            { "internalType": "uint256", "name": "", "type": "uint256" },
+            { "internalType": "uint256", "name": "", "type": "uint256" }
+            ],
+            "name": "trainingSlots",
+            "outputs": [
+            { "internalType": "bool", "name": "isBooked", "type": "bool" },
+            { "internalType": "uint256", "name": "trainerId", "type": "uint256" },
+            { "internalType": "uint256", "name": "participantId", "type": "uint256" },
+            { "internalType": "uint256", "name": "slotNumber", "type": "uint256" }
+            ],
+            "stateMutability": "view",
+            "type": "function",
+            "constant": true,
+            "signature": "0xeb4aaba7"
+        },
+        {
+            "inputs": [],
+            "name": "userCounter",
+            "outputs": [{ "internalType": "uint256", "name": "", "type": "uint256" }],
+            "stateMutability": "view",
+            "type": "function",
+            "constant": true,
+            "signature": "0xf0c37a59"
+        },
+        {
+            "inputs": [{ "internalType": "address", "name": "", "type": "address" }],
+            "name": "users",
+            "outputs": [
+            { "internalType": "uint256", "name": "id", "type": "uint256" },
+            { "internalType": "enum DisasterRecoveryTraining.UserType", "name": "user", "type": "uint8" },
+            { "internalType": "string", "name": "name", "type": "string" },
+            { "internalType": "uint256", "name": "age", "type": "uint256" },
+            { "internalType": "string", "name": "gender", "type": "string" },
+            { "internalType": "bool", "name": "isRegistered", "type": "bool" }
+            ],
+            "stateMutability": "view",
+            "type": "function",
+            "constant": true,
+            "signature": "0xa87430ba"
+        },
+        {
+            "inputs": [
+            { "internalType": "string", "name": "_name", "type": "string" },
+            { "internalType": "uint256", "name": "_age", "type": "uint256" },
+            { "internalType": "string", "name": "_gender", "type": "string" }
+            ],
+            "name": "registerAdmin",
+            "outputs": [],
+            "stateMutability": "nonpayable",
+            "type": "function",
+            "signature": "0xe058686e"
+        },
+        {
+            "inputs": [
+            { "internalType": "string", "name": "_name", "type": "string" },
+            { "internalType": "uint256", "name": "_age", "type": "uint256" },
+            { "internalType": "string", "name": "_gender", "type": "string" }
+            ],
+            "name": "regTrainer",
+            "outputs": [],
+            "stateMutability": "nonpayable",
+            "type": "function",
+            "signature": "0xf86cb600"
+        },
+        {
+            "inputs": [
+            { "internalType": "string", "name": "_name", "type": "string" },
+            { "internalType": "uint256", "name": "_age", "type": "uint256" },
+            { "internalType": "string", "name": "_gender", "type": "string" },
+            { "internalType": "string", "name": "_district", "type": "string" },
+            { "internalType": "enum DisasterRecoveryTraining.TrainingInterest", "name": "_trainingInterest", "type": "uint8" }
+            ],
+            "name": "regParticipant",
+            "outputs": [],
+            "stateMutability": "nonpayable",
+            "type": "function",
+            "signature": "0x574b26e7"
+        },
+        {
+            "inputs": [{ "internalType": "address", "name": "_newAdmin", "type": "address" }],
+            "name": "setAdmin",
+            "outputs": [],
+            "stateMutability": "nonpayable",
+            "type": "function",
+            "signature": "0x704b6c02"
+        },
+        {
+            "inputs": [
+            { "internalType": "address", "name": "_participantAddr", "type": "address" },
+            { "internalType": "uint8", "name": "_trainingInterestIndex", "type": "uint8" }
+            ],
+            "name": "updateTrainingInterest",
+            "outputs": [],
+            "stateMutability": "nonpayable",
+            "type": "function",
+            "signature": "0xe7ca4eca"
+        },
+        {
+            "inputs": [{ "internalType": "address", "name": "_participantAddr", "type": "address" }],
+            "name": "markTrainingCompleted",
+            "outputs": [],
+            "stateMutability": "nonpayable",
+            "type": "function",
+            "signature": "0x5eadb1cc"
+        },
+        {
+            "inputs": [{ "internalType": "address", "name": "_participantAddr", "type": "address" }],
+            "name": "getTrainingInterestString",
+            "outputs": [{ "internalType": "string", "name": "", "type": "string" }],
+            "stateMutability": "view",
+            "type": "function",
+            "constant": true,
+            "signature": "0xeb770f82"
+        },
+        {
+            "inputs": [
+            { "internalType": "uint256", "name": "_trainerId", "type": "uint256" },
+            { "internalType": "uint256", "name": "_slotNumber", "type": "uint256" }
+            ],
+            "name": "bookTrainingSlot",
+            "outputs": [],
+            "stateMutability": "payable",
+            "type": "function",
+            "payable": true,
+            "signature": "0x4efbbb1b"
+        },
+        {
+            "inputs": [{ "internalType": "uint256", "name": "_slotNumber", "type": "uint256" }],
+            "name": "getSlotTimeRange",
+            "outputs": [{ "internalType": "string", "name": "", "type": "string" }],
+            "stateMutability": "pure",
+            "type": "function",
+            "constant": true,
+            "signature": "0x6487b7cc"
+        },
+        {
+            "inputs": [],
+            "name": "getAllTrainersSchedule",
+            "outputs": [
+            {
+                "components": [
+                { "internalType": "uint256", "name": "trainerId", "type": "uint256" },
+                { "internalType": "string", "name": "trainerName", "type": "string" },
+                { "internalType": "uint256[]", "name": "bookedSlots", "type": "uint256[]" },
+                { "internalType": "string[]", "name": "bookedSlotTimes", "type": "string[]" },
+                { "internalType": "string[]", "name": "participantNames", "type": "string[]" }
+                ],
+                "internalType": "struct DisasterRecoveryTraining.TrainerSchedule[]",
+                "name": "",
+                "type": "tuple[]"
+            }
+            ],
+            "stateMutability": "view",
+            "type": "function",
+            "constant": true,
+            "signature": "0xf1058c31"
+        },
+        {
+            "inputs": [],
+            "name": "getAllAvailableSlots",
+            "outputs": [
+            {
+                "components": [
+                { "internalType": "uint256", "name": "trainerId", "type": "uint256" },
+                { "internalType": "string", "name": "trainerName", "type": "string" },
+                { "internalType": "uint256[]", "name": "availableSlots", "type": "uint256[]" },
+                { "internalType": "string[]", "name": "availableSlotTimes", "type": "string[]" }
+                ],
+                "internalType": "struct DisasterRecoveryTraining.TrainerAvailability[]",
+                "name": "",
+                "type": "tuple[]"
+            }
+            ],
+            "stateMutability": "view",
+            "type": "function",
+            "constant": true,
+            "signature": "0xfe63f402"
+        },
+        {
+            "inputs": [
+            { "internalType": "uint256", "name": "_trainerId", "type": "uint256" },
+            { "internalType": "uint256", "name": "_slotNumber", "type": "uint256" }
+            ],
+            "name": "checkTrainingSlot",
+            "outputs": [
+            { "internalType": "bool", "name": "", "type": "bool" },
+            { "internalType": "uint256", "name": "", "type": "uint256" },
+            { "internalType": "string", "name": "", "type": "string" }
+            ],
+            "stateMutability": "view",
+            "type": "function",
+            "constant": true,
+            "signature": "0xfdee2cd3"
+        }];
+
+        // Update this with your deployed contract address
+        const CONTRACT_ADDRESS = '0x192526f1B3bcC2Bf51C839c9A34389F444CFA783';
+
+        let web3;
+        let contract;
+        let currentAccount;
+
+        // Initialize Web3 and connect to MetaMask
+        async function initWeb3() {
+            if (typeof window.ethereum !== 'undefined') {
+                web3 = new Web3(window.ethereum);
+                try {
+                    await window.ethereum.request({ method: 'eth_requestAccounts' });
+                    const accounts = await web3.eth.getAccounts();
+                    currentAccount = accounts[0];
+                    
+                    contract = new web3.eth.Contract(CONTRACT_ABI, CONTRACT_ADDRESS);
+                    
+                    updateWalletStatus();
+                    loadTrainers();
+                    
+                    showAlert('Connected to MetaMask successfully!', 'success');
+                } catch (error) {
+                    console.error('User denied account access:', error);
+                    showAlert('Please connect your MetaMask wallet to use this DApp.', 'error');
+                }
+            } else {
+                showAlert('Please install MetaMask to use this DApp.', 'error');
+            }
+        }
+
+        // Update wallet status display
+        function updateWalletStatus() {
+            if (currentAccount) {
+                document.getElementById('accountStatus').textContent = 
+                    `Connected: ${currentAccount.substring(0, 6)}...${currentAccount.substring(38)}`;
+                document.getElementById('connectWallet').textContent = 'Connected';
+                document.getElementById('connectWallet').disabled = true;
+            }
+        }
+
+        // Show alert messages
+        function showAlert(message, type) {
+            const alertContainer = document.getElementById('alertContainer');
+            const alertDiv = document.createElement('div');
+            alertDiv.className = `alert alert-${type}`;
+            alertDiv.textContent = message;
+            
+            alertContainer.appendChild(alertDiv);
+            
+            setTimeout(() => {
+                alertDiv.remove();
+            }, 5000);
+        }
+
+        // Show loading spinner
+        function showLoading(show) {
+            document.getElementById('loading').style.display = show ? 'block' : 'none';
+        }
+
+        // Tab functionality
+        function showTab(tabName) {
+            const tabs = document.querySelectorAll('.tab');
+            const contents = document.querySelectorAll('.content');
+            
+            tabs.forEach(tab => tab.classList.remove('active'));
+            contents.forEach(content => content.classList.add('hidden'));
+            
+            document.querySelector(`[onclick="showTab('${tabName}')"]`).classList.add('active');
+            document.getElementById(tabName).classList.remove('hidden');
+        }
+
+        // Registration form handlers
+        document.getElementById('adminForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            showLoading(true);
+            
+            try {
+                const name = document.getElementById('adminName').value;
+                const age = document.getElementById('adminAge').value;
+                const gender = document.getElementById('adminGender').value;
+                
+                await contract.methods.registerAdmin(name, age, gender).send({
+                    from: currentAccount,
+                    gas: 300000
+                });
+                
+                showAlert('Admin registered successfully!', 'success');
+                document.getElementById('adminForm').reset();
+            } catch (error) {
+                console.error('Error registering admin:', error);
+                showAlert('Error registering admin: ' + error.message, 'error');
+            }
+            
+            showLoading(false);
+        });
+
+        document.getElementById('trainerForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            showLoading(true);
+            
+            try {
+                const name = document.getElementById('trainerName').value;
+                const age = document.getElementById('trainerAge').value;
+                const gender = document.getElementById('trainerGender').value;
+                
+                await contract.methods.regTrainer(name, age, gender).send({
+                    from: currentAccount,
+                    gas: 300000
+                });
+                
+                showAlert('Trainer registered successfully!', 'success');
+                document.getElementById('trainerForm').reset();
+                loadTrainers(); // Refresh trainer list
+            } catch (error) {
+                console.error('Error registering trainer:', error);
+                showAlert('Error registering trainer: ' + error.message, 'error');
+            }
+            
+            showLoading(false);
+        });
+
+        document.getElementById('participantForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            showLoading(true);
+            
+            try {
+                const name = document.getElementById('participantName').value;
+                const age = document.getElementById('participantAge').value;
+                const gender = document.getElementById('participantGender').value;
+                const district = document.getElementById('participantDistrict').value;
+                const interest = document.getElementById('participantInterest').value;
+                
+                await contract.methods.regParticipant(name, age, gender, district, interest).send({
+                    from: currentAccount,
+                    gas: 300000
+                });
+                
+                showAlert('Participant registered successfully!', 'success');
+                document.getElementById('participantForm').reset();
+            } catch (error) {
+                console.error('Error registering participant:', error);
+                showAlert('Error registering participant: ' + error.message, 'error');
+            }
+            
+            showLoading(false);
+        });
+
+        // Admin form handlers
+        document.getElementById('updateInterestForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            showLoading(true);
+            
+            try {
+                const participantAddr = document.getElementById('updateParticipantAddr').value;
+                const newInterest = document.getElementById('updateTrainingInterest').value;
+                
+                await contract.methods.updateTrainingInterest(participantAddr, newInterest).send({
+                    from: currentAccount,
+                    gas: 300000
+                });
+                
+                showAlert('Training interest updated successfully!', 'success');
+                document.getElementById('updateInterestForm').reset();
+            } catch (error) {
+                console.error('Error updating interest:', error);
+                showAlert('Error updating training interest: ' + error.message, 'error');
+            }
+            
+            showLoading(false);
+        });
+
+        document.getElementById('markCompletedForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            showLoading(true);
+            
+            try {
+                const participantAddr = document.getElementById('completedParticipantAddr').value;
+                
+                await contract.methods.markTrainingCompleted(participantAddr).send({
+                    from: currentAccount,
+                    gas: 300000
+                });
+                
+                showAlert('Training marked as completed successfully!', 'success');
+                document.getElementById('markCompletedForm').reset();
+            } catch (error) {
+                console.error('Error marking training completed:', error);
+                showAlert('Error marking training completed: ' + error.message, 'error');
+            }
+            
+            showLoading(false);
+        });
+
+        // Load trainers for booking dropdown
+        async function loadTrainers() {
+            try {
+                const schedule = await contract.methods.getAllTrainersSchedule().call();
+                const trainerSelect = document.getElementById('selectTrainer');
+                
+                trainerSelect.innerHTML = '<option value="">Select Trainer</option>';
+                
+                schedule.forEach(trainer => {
+                    const option = document.createElement('option');
+                    option.value = trainer.trainerId;
+                    option.textContent = `${trainer.trainerName} (ID: ${trainer.trainerId})`;
+                    trainerSelect.appendChild(option);
+                });
+            } catch (error) {
+                console.error('Error loading trainers:', error);
+            }
+        }
+
+        // Load available slots for booking
+        async function loadAvailableSlots() {
+            const trainerId = document.getElementById('selectTrainer').value;
+            if (!trainerId) {
+                showAlert('Please select a trainer first', 'error');
+                return;
+            }
+
+            showLoading(true);
+            
+            try {
+                const availability = await contract.methods.getAllAvailableSlots().call();
+                const selectedTrainer = availability.find(t => t.trainerId == trainerId);
+                
+                const slotGrid = document.getElementById('slotGrid');
+                slotGrid.innerHTML = '';
+                
+                if (selectedTrainer && selectedTrainer.availableSlots.length > 0) {
+                    selectedTrainer.availableSlots.forEach((slot, index) => {
+                        const slotDiv = document.createElement('div');
+                        slotDiv.className = 'slot-item available';
+                        slotDiv.innerHTML = `
+                            <div><strong>Slot ${slot}</strong></div>
+                            <div>${selectedTrainer.availableSlotTimes[index]}</div>
+                            <button class="btn btn-success" onclick="bookSlot(${trainerId}, ${slot})">Book Slot</button>
+                        `;
+                        slotGrid.appendChild(slotDiv);
+                    });
+                    
+                    document.getElementById('availableSlots').classList.remove('hidden');
+                } else {
+                    slotGrid.innerHTML = '<p>No available slots for this trainer.</p>';
+                    document.getElementById('availableSlots').classList.remove('hidden');
+                }
+            } catch (error) {
+                console.error('Error loading available slots:', error);
+                showAlert('Error loading available slots: ' + error.message, 'error');
+            }
+            
+            showLoading(false);
+        }
+
+        // Book a training slot
+        async function bookSlot(trainerId, slotNumber) {
+            showLoading(true);
+            
+            try {
+                const bookingFee = web3.utils.toWei('0.001', 'ether');
+                
+                await contract.methods.bookTrainingSlot(trainerId, slotNumber).send({
+                    from: currentAccount,
+                    value: bookingFee,
+                    gas: 300000
+                });
+                
+                showAlert('Training slot booked successfully!', 'success');
+                loadAvailableSlots(); // Refresh available slots
+            } catch (error) {
+                console.error('Error booking slot:', error);
+                showAlert('Error booking slot: ' + error.message, 'error');
+            }
+            
+            showLoading(false);
+        }
+
+        // Load training schedule
+        async function loadTrainingSchedule() {
+            showLoading(true);
+            
+            try {
+                const schedule = await contract.methods.getAllTrainersSchedule().call();
+                const scheduleContainer = document.getElementById('scheduleContainer');
+                
+                scheduleContainer.innerHTML = '';
+                
+                schedule.forEach(trainer => {
+                    const trainerDiv = document.createElement('div');
+                    trainerDiv.className = 'schedule-item';
+                    
+                    let slotsHTML = '';
+                    if (trainer.bookedSlots.length > 0) {
+                        trainer.bookedSlots.forEach((slot, index) => {
+                            slotsHTML += `
+                                <div style="background: white; padding: 10px; margin: 5px 0; border-radius: 5px;">
+                                    <strong>Slot ${slot}:</strong> ${trainer.bookedSlotTimes[index]} - 
+                                    <em>Participant: ${trainer.participantNames[index]}</em>
+                                </div>
+                            `;
+                        });
+                    } else {
+                        slotsHTML = '<div style="color: #666; font-style: italic;">No bookings yet</div>';
+                    }
+                    
+                    trainerDiv.innerHTML = `
+                        <h4>👨‍🏫 ${trainer.trainerName} (ID: ${trainer.trainerId})</h4>
+                        <div style="margin-top: 10px;">${slotsHTML}</div>
+                    `;
+                    
+                    scheduleContainer.appendChild(trainerDiv);
+                });
+                
+                if (schedule.length === 0) {
+                    scheduleContainer.innerHTML = '<p>No trainers found.</p>';
+                }
+            } catch (error) {
+                console.error('Error loading schedule:', error);
+                showAlert('Error loading schedule: ' + error.message, 'error');
+            }
+            
+            showLoading(false);
+        }
+
+        // Search participants by district
+        async function searchParticipants() {
+            const searchTerm = document.getElementById('searchDistrict').value.trim();
+            if (!searchTerm) {
+                showAlert('Please enter a district name to search', 'error');
+                return;
+            }
+
+            showLoading(true);
+            
+            try {
+                // Since we don't have a direct search function in the contract,
+                // we'll need to implement a workaround or add this functionality to the contract
+                
+                // For now, we'll show a placeholder implementation
+                const districtStats = document.getElementById('districtStats');
+                districtStats.innerHTML = `
+                    <div class="stat-card">
+                        <div class="stat-number">?</div>
+                        <div class="stat-label">${searchTerm}</div>
+                        <p>Search functionality requires additional contract methods</p>
+                    </div>
+                `;
+                
+                document.getElementById('searchResults').classList.remove('hidden');
+                
+                showAlert('Search feature is a placeholder - implement contract search methods', 'error');
+            } catch (error) {
+                console.error('Error searching participants:', error);
+                showAlert('Error searching participants: ' + error.message, 'error');
+            }
+            
+            showLoading(false);
+        }
+
+        // Event listeners
+        document.getElementById('connectWallet').addEventListener('click', initWeb3);
+
+        // Initialize the app
+        window.addEventListener('load', async () => {
+            if (typeof window.ethereum !== 'undefined') {
+                // Check if already connected
+                const accounts = await window.ethereum.request({ method: 'eth_accounts' });
+                if (accounts.length > 0) {
+                    initWeb3();
+                }
+            }
+        });
+
+        // Handle account changes
+        if (typeof window.ethereum !== 'undefined') {
+            window.ethereum.on('accountsChanged', function (accounts) {
+                if (accounts.length === 0) {
+                    currentAccount = null;
+                    document.getElementById('accountStatus').textContent = 'Connect your wallet to get started';
+                    document.getElementById('connectWallet').textContent = 'Connect MetaMask';
+                    document.getElementById('connectWallet').disabled = false;
+                } else {
+                    currentAccount = accounts[0];
+                    updateWalletStatus();
+                }
+            });
+        }
+    </script>
+</body>
+</html>
